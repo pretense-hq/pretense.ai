@@ -2,6 +2,73 @@
 
 > The text of every page under https://www.pretense.ai/docs, generated from the rendered pages. Index: https://www.pretense.ai/llms.txt
 
+## What Pretense does
+
+Pretense is a local proxy that sits between a developer's AI coding tool and the AI provider. Before a request leaves the machine, Pretense swaps every detected secret, SSN and card number for a stand-in token (a mutation), so the provider only ever sees the stand-in. Code identifiers (function, class and variable names) are renamed on the way out and restored byte-exactly in the reply. Secrets and PII stay as stand-ins and are never put back into the reply, by design, so a model cannot echo a real credential into a link or an output.
+
+## Install
+
+Install the CLI with npm (Node 20 or later):
+
+    npm i -g @pretense/cli
+
+On macOS, Linux or WSL, the curl installer uses npm when Node is present and installs the standalone binary when it is not:
+
+    curl -fsSL https://www.pretense.ai/install.sh | sh
+
+On Windows, run this in PowerShell:
+
+    irm https://www.pretense.ai/install.ps1 | iex
+
+Run `pretense --version` afterwards to confirm what landed.
+
+## First 3 commands
+
+3 commands take a developer from install to a protected Claude Code session:
+
+    npm i -g @pretense/cli
+    pretense login
+    pretense run claude
+
+#1 installs the CLI. #2 opens the sign-in page (in a script, use `pretense login --key YOUR_KEY`, the same flag the quickstart shows). #3 starts the local proxy, points Claude Code at it and stops the proxy when the session ends.
+
+For an always-on proxy in place of `pretense run`, run `pretense start --install`, open a new terminal, then run `pretense status`. It prints `protection=on` when protection is active. To see what would leave a directory before anything runs, use `pretense review .`.
+
+Step-by-step pages: https://www.pretense.ai/docs/quickstart and https://www.pretense.ai/docs/ai-tools.
+
+## Supported tools
+
+Run any of these through Pretense with `pretense run <tool>`:
+
+- Claude Code: `pretense run claude`
+- Cursor: `pretense run cursor`
+- Codex CLI: `pretense run codex`
+- Gemini CLI: `pretense run gemini`
+- Aider, Continue, Goose and the llm CLI: `pretense run aider`, `pretense run continue`, `pretense run goose`, `pretense run llm`
+- Local models through Ollama, LM Studio and vLLM: `pretense run ollama <model>`
+
+Coverage tested on CLI 0.6.89 (Nov 13, 2026): Claude Code with an API key, OpenAI-compatible CLIs and SDKs, Gemini CLI and the Google Gen AI SDK with an API key, and local models. Testing is in progress for Cursor built-in models, Claude desktop, Codex with ChatGPT sign-in and Gemini with Google sign-in.
+
+## Limits
+
+- Secrets, SSNs and card numbers are always mutated. Email addresses and phone numbers are mutated under every framework profile except PCI (SOC 2, HIPAA, GDPR, ISO 27001, CMMC L2, NIST), and anywhere they are labeled. Without a profile, or under PCI, unlabeled email addresses and phone numbers leave the machine as written.
+- Mutated secrets and PII are never put back into the reply. Code identifiers come back byte-exact, except inside the model's signed thinking block, which passes through unchanged.
+- Pretense is not SOC 2 or HIPAA certified today. Framework presets are mapped to detector sets, never certified; no auditor has been engaged and no report or certification has been issued.
+- The built-in local chat (`pretense run qwen2.5-coder`) takes a prompt and returns text; it has no filesystem. Agents such as Claude Code and Aider read files.
+- Plan limits are counted over a rolling 7-day window.
+- The standalone binary served to installs without Node can trail the npm release. Node is the recommended path.
+- Pretense does not install a root certificate and does not intercept TLS. Tools reach it through a base URL.
+
+## Pricing
+
+As shown on https://www.pretense.ai/pricing (limits are measured over a rolling 7-day window):
+
+- Free: $0/month. 10,000 code protections. Up to 3 seats. 7-day log history.
+- Startup: $29/seat/month. 100,000 code protections. 1 to 100 seats. 30-day log history. Priority email support. Usage dashboard and CSV export.
+- Enterprise: $99/seat/month. Everything in Startup. 50 seats minimum, up to 1,000. Dedicated support and CSM. SAML / SSO (coming soon). Sold through sales.
+
+Yearly billing shows 20% off on the pricing page. The Free plan needs no credit card.
+
 ---
 
 # Quickstart
@@ -18,6 +85,11 @@ npm i -g @pretense/cli@stable
 pretense --version
 pretense login --key YOUR_KEY
 pretense run claude
+
+- Install the CLI. Run npm i -g @pretense/cli@stable. On macOS, Linux or WSL, curl -fsSL https://www.pretense.ai/install.sh | sh works too.
+- Check the install. Run pretense --version. It prints the installed version and confirms the command is on the PATH.
+- Sign in. Run pretense login --key YOUR_KEY with a key from dashboard, settings, API keys.
+- Run Claude Code through Pretense. Run pretense run claude. Pretense starts the local proxy, points Claude Code at it and stops the proxy when the session ends. The claude binary has to be on the PATH already.
 
 Command 2 is the cheapest possible check that the install worked. Command 3 takes a key from dashboard, settings, API keys. That is the entire setup: no config file to write, no proxy to start.
 
@@ -41,7 +113,7 @@ The hosted path needs the tool installed as wellpretense run claude spawns claud
 
 Change the last word and Pretense works out the provider. These are the names it already knows.
 
-##### Hosted
+#### Hosted
 
 Command | Tool | Base URL set for you | Reads your files?
 pretense run claude | Claude Code | ANTHROPIC_BASE_URL | yes (agent)
@@ -53,7 +125,7 @@ pretense run continue | Continue | OPENAI_BASE_URL | yes (agent)
 pretense run goose | Goose | OPENAI_BASE_URL | yes (agent)
 pretense run llm | llm CLI | OPENAI_BASE_URL | prompt in, text out
 
-##### On your machine
+#### On your machine
 
 Command | Model or runner | Reads your files?
 pretense run llama3.2 | Llama | chat only
@@ -77,7 +149,7 @@ OPENAI_API_KEY=local pretense run aider -- \
 
 --model takes a flag. Passed bare, aider reads the value as a filename and creates an empty file of that name. And clear ANTHROPIC_API_KEY first: aider prefers its default Anthropic model whenever that key is present.
 
-##### Which client, which model
+#### Which client, which model
 
 The two questions vary independently. What the client can do is one axis; where the model runs is the other.
 
@@ -199,7 +271,7 @@ Commands validated Nov 15, 2026 on CLI 0.7.0. Tool coverage last tested Nov 13, 
 ### Next steps
 
 - QuickstartInstall Pretense and route your first AI tool through it, in 4 commands.
-- CLI referenceEvery command the shipped binary accepts and what it returns.
+- CLI referenceEvery command the shipped Pretense CLI binary accepts, with its flags, exit codes and what it returns.
 - Watch the demoThe product demo on YouTube.
 
 Help us sharpen this page.Suggest an edit
@@ -341,7 +413,7 @@ URL: https://www.pretense.ai/docs/cli
 
 ## CLI reference
 
-Every command the shipped binary accepts and what it returns.
+Every command the shipped Pretense CLI binary accepts, with its flags, exit codes and what it returns.
 
 ### Commands
 
