@@ -496,6 +496,10 @@ pretense --version
 pretense login --key YOUR_KEY
 pretense run qwen2.5-coder
 
+The curl installer is the other way to run command 1.
+
+curl -fsSL https://www.pretense.ai/install.sh | sh
+
 Name a tool, such as claude, and Pretense starts the proxy and launches that tool against it. Name a model, such as qwen2.5-coder, and Pretense starts the same proxy and chats with the model through it. One argument decides whether your prompt reaches a hosted provider or stays on the machine, and nothing else about the sequence changes.
 
 Command 3 still needs a network, because it fetches your licence. A permanently offline machine imports the licence instead; that is the only step that differs, and it is below.
@@ -599,6 +603,10 @@ A hook is optional for a developer. The pipeline runs every time.
   run:
     npm i -g @pretense/cli@stable
     pretense scan .
+
+The install step also runs as the curl installer.
+
+curl -fsSL https://www.pretense.ai/install.sh | sh
 
 The first step is the install from the Quickstart. The key travels as the PRETENSE_API_KEY environment variable from your GitHub Actions secrets, so the job has no login step. The next release, 0.7.2 (not on npm yet; the current release is 0.7.1), will refuse pretense login while api.pretense.ai is unreachable. The environment variable keeps the pipeline independent of that call on every version.
 
