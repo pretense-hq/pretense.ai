@@ -213,7 +213,7 @@ Install Pretense, sign in, and start the always-on proxy. Your AI command-line t
 
 ### 4 commands
 
-npm i -g @pretense/cli
+npm i -g @pretense/cli@stable
 pretense login
 pretense start --install
 pretense status
