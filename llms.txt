@@ -7,6 +7,7 @@
 
 - [Quickstart](https://www.pretense.ai/docs/quickstart): Install Pretense and route your first AI tool through it, in 4 commands.
 - [AI coding tools](https://www.pretense.ai/docs/ai-tools): Guard AI CLIs. Secrets, SSNs and card numbers are always mutated. Email and phone numbers are mutated when labeled and under every framework profile except PCI.
+- [First real secret](https://www.pretense.ai/docs/first-real-secret): Run your AI coding tool behind Pretense and see the first detected key travel as a stand-in, in 5 commands.
 - [How it works](https://www.pretense.ai/docs/how-it-works): How it works: Secrets, SSNs and card numbers are always mutated. Email and phone numbers are mutated when labeled and under every framework profile except PCI.
 - [Configuration](https://www.pretense.ai/docs/config): 1 file and a handful of environment variables. Everything has a working default.
 - [CLI reference](https://www.pretense.ai/docs/cli): Every command the shipped Pretense CLI binary accepts, with its flags, exit codes and what it returns.

@@ -278,6 +278,43 @@ Help us sharpen this page.Suggest an edit
 
 ---
 
+# First real secret
+
+URL: https://www.pretense.ai/docs/first-real-secret
+
+## First real secret
+
+Run your AI coding tool behind Pretense and see the first detected key travel as a stand-in, in 5 commands.
+
+Pretense swaps each detected secret for a stand-in token before the prompt leaves the laptop. 5 commands show the first swap.
+
+### 5 steps
+
+- Install Pretense.npm i -g @pretense/cli
+# or
+curl -fsSL https://www.pretense.ai/install.sh | sh
+
+- Sign in to the team.pretense login
+
+- Open a repo with a real key in a .env or config file, then start the AI tool behind Pretense.pretense run claude
+
+- Ask Claude to explain that config file. Each detected key travels as a stand-in.
+- Confirm the swap. pretense status shows protection on. pretense audit lists the request with its swap count. pretense audit --json adds the secret types.
+
+### What comes back
+
+Code names (functions, variables, classes) come back exactly as written. Secret tokens stay stand-ins, by design, so a tricked reply carries only stand-ins.
+
+### The audit log
+
+pretense audit keeps a local record of each protected request. That record serves as evidence for security and compliance reviews.
+
+### Next
+
+Run the 5 steps on 1 real repo today, then open the team dashboard at app.pretense.ai to see the first protected request.
+
+---
+
 # How it works
 
 URL: https://www.pretense.ai/docs/how-it-works
