@@ -822,3 +822,46 @@ A file in any other language is still scanned for secrets. It just contributes n
 - ConfigurationThe pretense.yaml that init writes beside the graph
 
 Help us sharpen this page.Suggest an edit
+
+---
+
+# Pretense 0.7.5: measured protection, 1 page
+
+URL: https://www.pretense.ai/docs/benchmark
+
+## Pretense 0.7.5: measured protection, 1 page
+
+Release 0.7.5 mutated 300 of 300 planted secrets before any prompt left the laptop, on synthetic test data, Dec 3, 2026.
+
+Look, release 0.7.5 mutated 300 of 300 planted secrets before any prompt left the laptop.
+
+Benchmark run Dec 3, 2026, on synthetic test data (Apple M5, 16 GB).
+
+Secret type (what it is) | Planted | Mutated
+AWS access key (cloud account login) | 30 | 30
+GitHub token (code repository access) | 30 | 30
+Stripe secret key (payment account access) | 30 | 30
+Slack bot token (chat workspace access) | 30 | 30
+OpenAI key (AI service account) | 30 | 30
+Private key (encryption or SSH identity) | 30 | 30
+Database URL password (database login) | 30 | 30
+JWT (signed session token) | 30 | 30
+US SSN (personal identifier) | 30 | 30
+Generic API key assignment (any key in code) | 30 | 30
+Total | 300 | 300
+
+- 0 false alarms across 150 look-alike files (text that resembles a secret and is safe).
+- 0 extra swaps on clean text.
+- File round trip: pretense reverse made 1,704 restores across 677 test inputs, byte for byte, 0 lost (Nov 26 sweep on the released binary).
+
+How it works, in 3 lines:
+
+#1 Pretense runs on the developer's laptop, between the AI coding tool and the model provider.
+#2 Each detected secret is swapped for a stand-in token (a harmless placeholder) before the request leaves.
+#3 Code names come back exactly as written in the answer; secret tokens stay stand-ins by design, so a detected key never travels.
+
+Install: npm i -g @pretense/cli@stable, then pretense login, then pretense run claude.
+Or install with curl -fsSL https://www.pretense.ai/install.sh | sh.
+Compliance presets are mapped to SOC 2, ISO 27001, CMMC L2, HIPAA and NIST detector sets.
+
+"The key stays home, and the work still ships."
