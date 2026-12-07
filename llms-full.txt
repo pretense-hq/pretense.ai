@@ -291,8 +291,6 @@ Pretense swaps each detected secret for a stand-in token before the prompt leave
 ### 5 steps
 
 - Install Pretense.npm i -g @pretense/cli
-# or
-curl -fsSL https://www.pretense.ai/install.sh | sh
 
 - Sign in to the team.pretense login
 
