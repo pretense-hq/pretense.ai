@@ -864,4 +864,15 @@ Install: npm i -g @pretense/cli@stable, then pretense login, then pretense run c
 Or install with curl -fsSL https://www.pretense.ai/install.sh | sh.
 Compliance presets are mapped to SOC 2, ISO 27001, CMMC L2, HIPAA and NIST detector sets.
 
+### Tested providers
+
+On Dec 8, 2026, Pretense ran 2 round-trip tests per provider (1 standard, 1 streaming). A fake secret and real code names went through the local proxy to a local stand-in for each provider's API, with streaming replies included.
+
+Provider | How traffic reaches Pretense | Result
+ChatGPT models (OpenAI API) | Any OpenAI-compatible tool, base URL http://localhost:9339/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Gemini (Google API) | Set GOOGLE_GEMINI_BASE_URL to http://localhost:9339 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Grok (xAI API) | Set the OpenAI-compatible base URL to http://localhost:9339/xai/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+
+Tests use a local stand-in for each API, not live provider accounts.
+
 "The key stays home, and the work still ships."
