@@ -10,7 +10,7 @@ Pretense is a local proxy that sits between a developer's AI coding tool and the
 
 Install the CLI with npm (Node 20 or later):
 
-    npm i -g @pretense/cli
+    npm i -g @pretense/cli@stable
 
 On macOS, Linux or WSL, the curl installer uses npm when Node is present and installs the standalone binary when it is not:
 
@@ -26,7 +26,7 @@ Run `pretense --version` afterwards to confirm what landed.
 
 3 commands take a developer from install to a protected Claude Code session:
 
-    npm i -g @pretense/cli
+    npm i -g @pretense/cli@stable
     pretense login
     pretense run claude
 
@@ -290,7 +290,7 @@ Pretense swaps each detected secret for a stand-in token before the prompt leave
 
 ### 5 steps
 
-- Install Pretense.npm i -g @pretense/cli
+- Install Pretense.npm i -g @pretense/cli@stable
 
 - Sign in to the team.pretense login
 
