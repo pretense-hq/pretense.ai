@@ -866,12 +866,18 @@ Compliance presets are mapped to SOC 2, ISO 27001, CMMC L2, HIPAA and NIST detec
 
 ### Tested providers
 
-On Dec 8, 2026, Pretense ran 2 round-trip tests per provider (1 standard, 1 streaming). A fake secret and real code names went through the local proxy to a local stand-in for each provider's API, with streaming replies included.
+On Dec 8, 2026, Pretense ran 2 round-trip tests per provider (1 standard, 1 streaming). A synthetic secret and real code names went through the local proxy to a local stand-in for each provider's API, with streaming replies included.
 
 Provider | How traffic reaches Pretense | Result
 ChatGPT models (OpenAI API) | Any OpenAI-compatible tool, base URL http://localhost:9339/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
 Gemini (Google API) | Set GOOGLE_GEMINI_BASE_URL to http://localhost:9339 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
 Grok (xAI API) | Set the OpenAI-compatible base URL to http://localhost:9339/xai/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Ollama (local) | pretense run <model> with Ollama on its default port 11434, OpenAI-compatible API | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+vLLM (local) | pretense run <model> with vLLM on its default port 8000 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+LM Studio (local) | pretense run <model> with LM Studio on its default port 1234 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+llama.cpp server (local) | pretense run <model> with llama.cpp server on its default port 8080 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+
+Local runners were tested through their OpenAI-compatible API. Ollama's native API (/api/chat and /api/generate) is held back for now. Its streaming replies come back empty today, and a fix is in progress.
 
 Tests use a local stand-in for each API, not live provider accounts.
 
