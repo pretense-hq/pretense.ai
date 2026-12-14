@@ -369,6 +369,27 @@ Help us sharpen this page.Suggest an edit
 
 ---
 
+# What leaves the laptop
+
+URL: https://www.pretense.ai/docs/what-leaves-the-laptop
+
+## What leaves the laptop
+
+What Pretense receives, what the AI provider receives and what stays on the laptop.
+
+Pretense never receives customer prompt, code, file or secret content; it receives only account and usage metadata (the API key, per-request counts, the provider name and the repository's remote URL, branch and commit).
+
+### Where things go
+
+- Sent to the AI provider: the request with every detected secret swapped for a stand-in token.
+- Stays on the laptop: the real secret values and the swap map.
+
+Air-gap mode (pretense airgap on) turns off the automatic usage reports.
+
+Help us sharpen this page.Suggest an edit
+
+---
+
 # Configuration
 
 URL: https://www.pretense.ai/docs/config
@@ -437,6 +458,9 @@ pretense policy list
 pretense init --policy hipaa
 
 The presets are hipaa, gdpr, soc2, nist and pci. Seeding one writes scan.compliancePreset into the file above; passing --policy to a scan overrides it for that run.
+
+Reference | Mapping
+OWASP Top 10 for LLM Applications 2025, LLM02 Sensitive Information Disclosure | Mapped to Pretense's egress swap (secrets tokenized before the context window).
 
 Help us sharpen this page.Suggest an edit
 

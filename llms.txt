@@ -9,6 +9,7 @@
 - [AI coding tools](https://www.pretense.ai/docs/ai-tools): Guard AI CLIs. Secrets, SSNs and card numbers are always mutated. Email and phone numbers are mutated when labeled and under every framework profile except PCI.
 - [First real secret](https://www.pretense.ai/docs/first-real-secret): Run your AI coding tool behind Pretense and see the first detected key travel as a stand-in, in 5 commands.
 - [How it works](https://www.pretense.ai/docs/how-it-works): How it works: Secrets, SSNs and card numbers are always mutated. Email and phone numbers are mutated when labeled and under every framework profile except PCI.
+- [What leaves the laptop](https://www.pretense.ai/docs/what-leaves-the-laptop): What Pretense receives, what the AI provider receives and what stays on the laptop.
 - [Configuration](https://www.pretense.ai/docs/config): 1 file and a handful of environment variables. Everything has a working default.
 - [CLI reference](https://www.pretense.ai/docs/cli): Every command the shipped Pretense CLI binary accepts, with its flags, exit codes and what it returns.
 - [Air-gap](https://www.pretense.ai/docs/air-gap): Run entirely on your own hardware, with local runners and a licence gate that fails closed.
