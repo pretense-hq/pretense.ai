@@ -928,3 +928,76 @@ Tests use a local stand-in for each API, not live provider accounts.
 Code names in Claude's signed thinking parts stay stand-ins by design. That keeps the signature valid.
 
 "The key stays home, and the work still ships."
+
+---
+
+# Secret types
+
+URL: https://www.pretense.ai/docs/secret-types
+
+## Secret types
+
+33 common secret types Pretense detects and mutates, each with its scanner pattern. Part of the 127 detection patterns in CLI 0.7.9.
+
+This page lists 33 common secret and sensitive-data types. Pretense mutates each match into a stand-in token (a placeholder for the value) before the request leaves the laptop. The 33 types are part of the 127 detection patterns in the published CLI 0.7.9. Each row names its scanner pattern. Shapes show the format only.
+
+### AI model keys
+
+Type | What it looks like | Action
+Anthropic API keyPays for Claude model calls.anthropic-api-key | sk-ant-api prefix, 2 digits, a dash, then 30+ random characters | Mutated into a stand-in token
+OpenAI API keyPays for OpenAI model calls.openai-api-key | sk- or sk-proj- prefix, then 20+ random characters | Mutated into a stand-in token
+Google / Gemini API keyPays for Gemini and Google APIs.google-api-key | AIza prefix, 39 characters in total | Mutated into a stand-in token
+
+### Cloud and infrastructure
+
+Type | What it looks like | Action
+AWS access keySigns requests to AWS accounts.aws-access-key | AKIA prefix, 20 uppercase letters and digits in total | Mutated into a stand-in token
+AWS temporary keyShort-lived AWS session credential.aws-temp-access-key | ASIA prefix, 20 uppercase letters and digits in total | Mutated into a stand-in token
+GCP service account JSONCloud login file for a service.gcp-service-account | JSON file with a private_key field | Mutated into a stand-in token
+Azure connection stringCloud storage address plus its key.azure-connection-string | Key=Value pairs ending in an 80+ character AccountKey | Mutated into a stand-in token
+Database URLDatabase address with its password.database-url | scheme://user:password@host/name | Mutated into a stand-in token
+.env secretKeys saved in .env files.env-secret-unquoted | SECRET_NAME=value line, value unquoted | Mutated into a stand-in token
+Private key (PEM)Proves identity for servers and signing.private-key | PEM header naming a private key, base64 body | Mutated into a stand-in token
+
+### Code, CI and services
+
+Type | What it looks like | Action
+GitHub tokenGrants access to code repositories.github-token | ghp_ style prefix, 36+ random characters | Mutated into a stand-in token
+GitLab tokenGrants access to GitLab projects.gitlab-token | glpat- prefix, 20 random characters | Mutated into a stand-in token
+npm tokenPublishes packages to npm.npm-token | npm_ prefix, 36 random characters | Mutated into a stand-in token
+Slack tokenReads and posts in Slack.slack-token | xoxb- or xoxp- prefix, then 10+ characters | Mutated into a stand-in token
+Slack webhookPosts into a Slack channel.slack-webhook-url | hooks.slack.com/services/ URL with 3 path parts | Mutated into a stand-in token
+JWTSigned login token for web apps.jwt-token | 3 dot-joined base64 parts, the 1st starting eyJ | Mutated into a stand-in token
+Bearer auth headerToken sent in an HTTP header.bearer-token-context | Authorization: Bearer, then a 20+ character token | Mutated into a stand-in token
+SendGrid keySends email through SendGrid.sendgrid-key | SG. prefix, then 2 dot-joined parts of 22 and 43 characters | Mutated into a stand-in token
+Twilio API keySends SMS and calls via Twilio.twilio-auth-token | SK prefix, then 32 lowercase hex characters | Mutated into a stand-in token
+Mailgun keySends email through Mailgun.mailgun-key | key- prefix, then 32 lowercase hex characters | Mutated into a stand-in token
+Datadog API keySends metrics to Datadog.datadog-api-key | DD_API_KEY label, then 32 hex characters | Mutated into a stand-in token
+Sentry DSNSends errors to Sentry.sentry-dsn | https URL, 32 hex key, then an @ ingest host | Mutated into a stand-in token
+PagerDuty keyTriggers on-call alerts.pagerduty-key | PD_API_KEY label, then 20+ characters | Mutated into a stand-in token
+
+### Payments
+
+Type | What it looks like | Action
+Stripe secret keyMoves money through Stripe.stripe-secret-key | Stripe live or test secret prefix, 20+ random characters | Mutated into a stand-in token
+Card numberPayment card account number.credit-card | 13 to 19 digits that pass the Luhn check | Mutated into a stand-in token
+Card CVVSecurity code on a payment card.card-cvv | 3 or 4 digits next to a cvv label | Mutated into a stand-in token
+IBANInternational bank account number.iban | 2 letters, 2 digits, then 11 to 27 letters and digits | Mutated into a stand-in token
+Routing numberUS bank routing identifier.aba-routing | 9 digits next to a routing label | Mutated into a stand-in token
+
+### Health and personal data
+
+Type | What it looks like | Action
+SSNUS Social Security number.ssn | 3-2-4 digit groups joined by a dash or a dot | Mutated into a stand-in token
+Medical record numberIdentifies a patient chart.medical-record-number | MRN, then 5 to 10 digits | Mutated into a stand-in token
+ICD-10 diagnosis codeNames a diagnosis in health records.icd10-code | 1 letter and 2 characters next to a diagnosis label | Mutated into a stand-in token
+Medicare MBIMedicare beneficiary identifier.medicare-mbi-labeled | 11 characters next to an MBI label | Mutated into a stand-in token
+
+### Government
+
+Type | What it looks like | Action
+CUI markingLabels controlled unclassified information.cui-banner-marking | CUI// banner, then 1 or more category marks | Mutated into a stand-in token
+
+Email and phone numbers are swapped when labeled, and under every framework profile except PCI.
+
+Next, the quickstart installs the CLI and runs the first scan.

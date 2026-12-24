@@ -17,13 +17,14 @@
 - [API & clients](https://www.pretense.ai/docs/api): Point any OpenAI- or Anthropic-compatible client at Pretense by changing 1 base URL.
 - [Code graph](https://www.pretense.ai/docs/code-graph): A local graph of the functions, classes and constants in your repo. It records each identifier on your machine. The renaming happens in the proxy.
 - [Pretense 0.7.5: measured protection, 1 page](https://www.pretense.ai/docs/benchmark): Release 0.7.5 mutated 300 of 300 planted secrets into stand-ins, on synthetic test data, Dec 3, 2026.
+- [Secret types](https://www.pretense.ai/docs/secret-types): 33 common secret types Pretense detects and mutates, each with its scanner pattern. Part of the 127 detection patterns in CLI 0.7.9.
 - [Full documentation text](https://www.pretense.ai/llms-full.txt): The text of every documentation page in one file, generated from the rendered pages.
 
 ## Product
 
 - [Pricing](https://www.pretense.ai/pricing): Plans and what each tier includes.
 - [About](https://www.pretense.ai/about): About the company behind Pretense.
-- [Case studies](https://www.pretense.ai/case-studies): How teams use Pretense.
+- [Blog](https://www.pretense.ai/case-studies): Articles on AI security and breach write-ups.
 - [Architecture](https://www.pretense.ai/architecture): System design explainers: Kafka, sharding, the CAP theorem and database indexing.
 - [FAQ](https://www.pretense.ai/faq): Common questions about the product.
 - [Security](https://www.pretense.ai/security): How Pretense protects code and data sent to AI models.
