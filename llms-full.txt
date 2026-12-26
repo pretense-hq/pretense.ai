@@ -365,6 +365,25 @@ The way back is a reversal map, encrypted with AES-256-GCM and written owner-onl
 
 Persisted bytes, persisted mapMutating a file in place writes that file's map and prints the exact command that restores it, so the way back exists before you need it. Every mutation is reversible by design; anything less is a bug.
 
+### Buyer test kit
+
+The kit sends 600 synthetic secrets through the pretense proxy installed on your laptop to a mock provider on 127.0.0.1, then prints a PASS or FAIL table. It checks that Pretense swaps secrets for stand-ins before they leave the laptop, that code names are restored byte for byte, and that secrets are never reversed. It needs Node 18 or newer and the installed CLI.
+
+Download the buyer test kit (zip), unzip it, open the pretense-buyer-test-kit folder and run 1 command:
+
+node run.mjs
+
+Add --hostile to run the same checks with a prompt injection planted in the repo files the mock model reads.
+
+The zip is built from pretense commit 04ff43ee. SHA-256 of the zip:
+
+3cb80620890e6a9ac643b8004d10ab899564016fe905872f0a2829b9aa3c5f9d
+
+What a PASS does NOT prove
+- Real provider behavior, streaming, your real code or your real secret formats. The 9 shapes are synthetic.
+- That every secret in your repos is caught. Run pretense scan path . on your own code for that.
+- The dashboard, billing, licence, air-gap mode or a proxy someone else configured. It tests the 1 pretense on your PATH, started fresh.
+
 Help us sharpen this page.Suggest an edit
 
 ---
