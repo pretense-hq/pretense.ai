@@ -4,7 +4,7 @@
 
 ## What Pretense does
 
-Pretense is a local proxy that sits between a developer's AI coding tool and the AI provider. Before a request leaves the machine, Pretense swaps every detected secret, SSN and card number for a stand-in token (a mutation), so the provider only ever sees the stand-in. Code identifiers (function, class and variable names) are renamed on the way out and restored byte-exactly in the reply. Secrets and PII stay as stand-ins and are never put back into the reply, by design, so a model cannot echo a real credential into a link or an output.
+Pretense is a local proxy that sits between a developer's AI coding tool and the AI provider. Before a request leaves the machine, Pretense swaps detected secrets, plus SSNs and card numbers in their usual layouts, for stand-in tokens (a mutation). Code identifiers (function, class and variable names) are renamed on the way out and restored byte-exactly in the reply. Secrets and PII stay as stand-ins and are never put back into the reply, by design, so a model cannot echo them into a link or an output.
 
 ## Install
 
@@ -51,7 +51,8 @@ Coverage tested on CLI 0.6.89 (Nov 13, 2026): Claude Code with an API key, OpenA
 
 ## Limits
 
-- Secrets, SSNs and card numbers are always mutated. Email addresses and phone numbers are mutated under every framework profile except PCI (SOC 2, HIPAA, GDPR, ISO 27001, CMMC L2, NIST), and anywhere they are labeled. Without a profile, or under PCI, unlabeled email addresses and phone numbers leave the machine as written.
+- Detected secrets are swapped. A second copy of the same value without its label can be sent as written. Card numbers and SSNs in their usual layouts are swapped. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Those profiles are SOC 2, HIPAA, GDPR, ISO 27001, CMMC L2 and NIST. Without a profile, or under PCI, an email address or phone number held in a key such as userEmail or phone can be sent as written.
+- A generic key written after 'API key' with a space (for example `API key: ...`) may not be detected. The labels api_key, apikey and API-key are detected. Known provider key formats, such as Anthropic (sk-ant-) and AWS (AKIA) keys, are detected under any label.
 - Mutated secrets and PII are never put back into the reply. Code identifiers come back byte-exact, except inside the model's signed thinking block, which passes through unchanged.
 - Pretense is not SOC 2 or HIPAA certified today. Framework presets are mapped to detector sets, never certified; no auditor has been engaged and no report or certification has been issued.
 - The built-in local chat (`pretense run qwen2.5-coder`) takes a prompt and returns text; it has no filesystem. Agents such as Claude Code and Aider read files.
@@ -166,7 +167,7 @@ Command 3 authenticated you and installed your Enterprise licence. The licence a
 Authenticated successfully.  Key: prt****...98b5
 Enterprise licence installed.  ~/.pretense/licence.jwt
 
-scan and review listed what Pretense protects here, before anything leaves. Both exit 1 on a finding, so either can gate a commit.
+scan and review listed what Pretense protects here, before a routed request leaves. Both exit 1 on a finding, so either can gate a commit.
 
 What gets readEvery file the scanner can read as text, whatever its extension. Binaries and files over 5 MB are skipped, and the count of what was skipped is printed rather than hidden. If nothing could be read at all, scan exits 3, so a clean result always means a real scan. Details in the CLI reference.
 
@@ -205,11 +206,11 @@ URL: https://www.pretense.ai/docs/ai-tools
 
 ## AI coding tools
 
-Guard AI CLIs. Secrets, SSNs and card numbers are always mutated. Email and phone numbers are mutated when labeled and under every framework profile except PCI.
+Guard AI CLIs. Pretense swaps detected secrets, plus SSNs and card numbers in usual layouts, in each routed prompt. Code names come back byte-exact.
 
 ### How do I use Pretense with Claude Code, Gemini CLI and Codex?
 
-Install Pretense, sign in, and start the always-on proxy. Your AI command-line tools then send their prompts through Pretense on your machine. Detected secrets, SSNs and card numbers always leave as stand-in tokens, email addresses and phone numbers do under every framework profile except PCI and anywhere they are labeled, and your code comes back exactly as you wrote it.
+Install Pretense, sign in, and start the always-on proxy. Your AI command-line tools then send their prompts through Pretense on your machine. Detected secrets, plus SSNs and card numbers in their usual layouts, leave as stand-ins. A second copy of the same value without its label can be sent as written. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Swapped code names come back byte-exact in the reply.
 
 ### 4 commands
 
@@ -222,7 +223,7 @@ To install without npm, run curl -fsSL https://www.pretense.ai/install.sh | sh.
 
 - Install. Use npm (Node 18 or later) or the curl installer.
 - Sign in. pretense login opens the sign-in page. To sign in from a script, use pretense login --api-key <key>.
-- Start. pretense start --install keeps the proxy running at login and points your shell at it. Open a new terminal afterwards. To mutate unlabeled email addresses and phone numbers as well, add a framework profile other than PCI: run pretense run claude --framework <profile>.
+- Start. pretense start --install keeps the proxy running at login and points your shell at it. Open a new terminal afterwards. To mutate email addresses and phone numbers in their usual layouts, add a framework profile other than PCI: run pretense run claude --framework <profile>.
 - Check. pretense status checks protection with a canary secret and prints protection=on. To check a proxy that was started with a profile, run pretense status --framework <profile> with the same profile. It checks the proxy in the pid record and the routing of the terminal it runs in. A separate proxy that pretense run starts for a different policy is left unchecked.
 
 ### Which tools are covered
@@ -236,8 +237,8 @@ Cursor built-in models, Claude desktop, Codex with ChatGPT sign-in, Gemini with 
 
 ### What leaves your machine
 
-- Secrets, SSNs and card numbers: they are always mutated into stand-in tokens before the request goes out. They stay tokens in the reply, by design.
-- Email addresses and phone numbers: Pretense mutates email addresses and phone numbers under every framework profile except PCI (`pretense run claude --framework <profile>`) and anywhere they are labeled. Without a profile, or under PCI, unlabeled email addresses and phone numbers leave your machine as written.
+- Detected secrets, plus SSNs and card numbers in their usual layouts: they leave as stand-ins. A second copy of the same value without its label can be sent as written. They stay tokens in the reply, by design.
+- Email addresses and phone numbers: Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Choose a profile with `pretense run claude --framework <profile>`. Without a profile, or under PCI, an email address or phone number held in a key such as userEmail or phone can be sent as written.
 - Code identifiers: they are swapped on the way out and come back byte-exact in the reply. An identifier inside the model's thinking block stays a stand-in, because that signed block passes through unchanged.
 - The rest of the prompt: it goes to the provider you chose.
 - Usage counts: they go to your Pretense dashboard.
@@ -286,7 +287,7 @@ URL: https://www.pretense.ai/docs/first-real-secret
 
 Run your AI coding tool behind Pretense and see the first detected key travel as a stand-in, in 5 commands.
 
-Pretense swaps each detected secret for a stand-in token before the prompt leaves the laptop. 5 commands show the first swap.
+Pretense swaps detected secrets for stand-in tokens before the prompt leaves the laptop. A second copy of the same value without its label can be sent as written. 5 commands show the first swap.
 
 ### 5 steps
 
@@ -296,12 +297,12 @@ Pretense swaps each detected secret for a stand-in token before the prompt leave
 
 - Open a repo with a real key in a .env or config file, then start the AI tool behind Pretense.pretense run claude
 
-- Ask Claude to explain that config file. Each detected key travels as a stand-in.
+- Ask Claude to explain that config file. Detected keys travel as stand-ins.
 - Confirm the swap. pretense status shows protection on. pretense audit lists the request with its swap count. pretense audit --json adds the secret types.
 
 ### What comes back
 
-Code names (functions, variables, classes) come back exactly as written. Secret tokens stay stand-ins, by design, so a tricked reply carries only stand-ins.
+Code names (functions, variables, classes) come back exactly as written. Secret tokens stay stand-ins, by design, so a tricked reply carries stand-ins.
 
 ### The audit log
 
@@ -319,13 +320,13 @@ URL: https://www.pretense.ai/docs/how-it-works
 
 ## How it works
 
-How it works: Secrets, SSNs and card numbers are always mutated. Email and phone numbers are mutated when labeled and under every framework profile except PCI.
+How it works: Pretense swaps detected secrets, plus SSNs and card numbers in usual layouts, in each routed prompt. Code names come back byte-exact.
 
 ### Mutation over redaction
 
 Redaction destroys. A redacted secret is gone for good, so the model sees a hole where your code was and the answer degrades with it.
 
-Pretense always swaps each secret, SSN and card number for a deterministic synthetic before the request leaves your machine, and swaps email addresses and phone numbers the same way under every framework profile except PCI and anywhere they are labeled (start the proxy with pretense start --framework <profile>). It also renames the code names inside fenced code blocks the same way. What reaches the provider is the synthetic. On the way back the code names are restored byte for byte, so what reaches you reads as your own code. Secrets and PII are never put back into the reply: they stay synthetics, because a reply that echoed one could carry your real key into a link an attacker chose.
+Detected secrets, plus SSNs and card numbers in their usual layouts, leave as stand-ins. A second copy of the same value without its label can be sent as written. Each stand-in is a deterministic synthetic. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Start the proxy with pretense start --framework <profile> to choose a profile. Without a profile, or under PCI, an email address or phone number held in a key such as userEmail or phone can be sent as written. It also renames the code names inside fenced code blocks the same way. What reaches the provider is the synthetic. On the way back the code names are restored byte for byte. Secrets and PII are never put back into the reply: they stay synthetics, because a reply that echoed one could carry your real key into a link an attacker chose.
 
 your code   ──▶  mutate  ──▶  provider sees synthetics
                    │
@@ -336,7 +337,7 @@ your result ◀──  reverse  ◀──  provider response
 
 ### The round trip
 
-Reversal is byte-exact; anything less is a bug. The proxy runs it for you: it mutates every request on the way out and restores your code names on the way back, so the round trip happens on each call. Secret and PII synthetics are never put back.
+Reversal is byte-exact; anything less is a bug. The proxy runs it for you: it mutates every routed request on the way out and restores your code names on the way back, so the round trip happens on each call. Secret and PII synthetics are never put back.
 
 pretense run claude
 
@@ -350,12 +351,12 @@ The same engine runs over a single file through mutate and reverse. Both take fl
 
 Kind | Example | Action
 API keys and tokens | sk-…, AKIA…, ghp_… | Swapped, stays a token in the reply
-SSNs and card numbers | SSN, card | Swapped, stays a token in the reply
-Email addresses and phone numbers | email, phone | Email and phone are swapped under every framework profile except PCI and anywhere labeled, stay tokens in the reply
+SSNs and card numbers in their usual layouts | SSN, card | Swapped, stays a token in the reply
+Email addresses and phone numbers | email, phone | Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Stand-ins stay in the reply.
 Identifiers | variables, functions, classes | Renamed in fenced code, restored in the reply
 Comments and strings | // comments, string literals | Preserved verbatim
 
-Through the proxy, Pretense always swaps secrets, SSNs and card numbers, swaps email addresses and phone numbers under every framework profile except PCI and anywhere they are labeled, and also renames the function, class and variable names inside fenced code blocks, so the provider sees neither your credentials nor your real symbol names. Each name gets the same synthetic everywhere in the request, which keeps the structure of your code intact for the model. Text outside a fence keeps its names as written; only its secrets, SSNs and card numbers are swapped, and email addresses and phone numbers under every framework profile except PCI and anywhere they are labeled.
+Through the proxy, detected secrets, plus SSNs and card numbers in their usual layouts, leave as stand-ins. A second copy of the same value without its label can be sent as written. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Pretense also renames the function, class and variable names inside fenced code blocks, so the provider sees neither your credentials nor your real symbol names. Each name gets the same synthetic everywhere in the request, which keeps the structure of your code intact for the model. Text outside a fence keeps its names as written. Detected secrets, plus SSNs and card numbers in their usual layouts, leave as stand-ins. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written.
 
 Two paths keep names as written by design. A local runner you declare under air-gap sees real names, because the default air-gap policy, secrets-pii-only, skips the rename for that runner alone. The file-level mutate command swaps secret values only. What init records is a code graph of those names, not a rename of them.
 
@@ -396,12 +397,12 @@ URL: https://www.pretense.ai/docs/what-leaves-the-laptop
 
 What Pretense receives, what the AI provider receives and what stays on the laptop.
 
-Pretense never receives customer prompt, code, file or secret content; it receives only account and usage metadata (the API key, per-request counts, the provider name and the repository's remote URL, branch and commit).
+Pretense never receives customer prompt, code or file content; it receives only account and usage metadata (the API key, per-request counts, the provider name and the repository's remote URL, branch and commit).
 
 ### Where things go
 
-- Sent to the AI provider: the request with every detected secret swapped for a stand-in token.
-- Stays on the laptop: the real secret values and the swap map.
+- Sent to the AI provider: the request with detected secrets swapped for stand-in tokens. A second copy of the same value without its label can be sent as written.
+- Stays on the laptop: the real values of detected secrets and the swap map. A second copy of the same value without its label can be sent as written.
 
 Air-gap mode (pretense airgap on) turns off the automatic usage reports.
 
@@ -431,7 +432,7 @@ scan:
 proxy:
   port: 9339
 
-blockMode: mutate      # mutate (tokenize + forward — the always-mutate default) | reject (fail-closed: HTTP 400, never forward) | redact (alias of mutate)
+blockMode: mutate      # mutate (tokenize + forward — the mutate default) | reject (fail-closed: HTTP 400, never forward) | redact (alias of mutate)
 
 ignore:
   - "*.test.ts"
@@ -479,7 +480,7 @@ pretense init --policy hipaa
 The presets are hipaa, gdpr, soc2, nist and pci. Seeding one writes scan.compliancePreset into the file above; passing --policy to a scan overrides it for that run.
 
 Reference | Mapping
-OWASP Top 10 for LLM Applications 2025, LLM02 Sensitive Information Disclosure | Mapped to Pretense's egress swap (secrets tokenized before the context window).
+OWASP Top 10 for LLM Applications 2025, LLM02 Sensitive Information Disclosure | Mapped to Pretense's egress swap (detected secrets tokenized before the context window).
 
 Help us sharpen this page.Suggest an edit
 
@@ -517,7 +518,7 @@ config | list, get and set configuration values
 Command | What it does
 scan | Scan a file, a directory or a git range
 review | Show the mutations that would be applied
-mutate | Swap the secrets in 1 file for synthetics
+mutate | Swap the detected secrets in 1 file for synthetics
 reverse | Restore a mutated file from its map
 
 #### The proxy
@@ -546,7 +547,7 @@ There is no self-update commandupgrade is about your subscription, not your bina
 
 ### pretense start
 
-pretense start runs the Pretense proxy on your machine. It filters the traffic of AI tools that you route to it with a base URL: ANTHROPIC_BASE_URL and GOOGLE_GEMINI_BASE_URL point at http://127.0.0.1:9339, and OPENAI_BASE_URL and OPENAI_API_BASE point at http://127.0.0.1:9339/v1. A tool that reads one of those variables sends its prompts through the proxy, where detected secrets, SSNs and card numbers become stand-in tokens before the request leaves.
+pretense start runs the Pretense proxy on your machine. It filters the traffic of AI tools that you route to it with a base URL: ANTHROPIC_BASE_URL and GOOGLE_GEMINI_BASE_URL point at http://127.0.0.1:9339, and OPENAI_BASE_URL and OPENAI_API_BASE point at http://127.0.0.1:9339/v1. A tool that reads one of those variables sends its prompts through the proxy, where detected secrets, plus SSNs and card numbers in their usual layouts, become stand-in tokens before the request leaves. A second copy of the same value without its label can be sent as written.
 
 Scope: AI tool traffic that reaches the local proxyPretense is a local proxy that your tools reach through a base URL. It works on the requests those tools send to it, and it leaves the rest of the device alone: it keeps whole-device traffic out of scope, installs no root certificate and never intercepts TLS. See Trust.
 
@@ -624,6 +625,9 @@ Gate on the first. scan ci reads only what git tracks, so it exits 0 with an unt
 
 - mutate takes a file, not a directory.
 - A directory scan skips .md files. Naming one directly does scan it, so a secret pasted into a README passes a repository scan and fails a scan of that file.
+- A generic key written after 'API key' with a space (for example API key: ...) may not be detected. The labels api_key, apikey and API-key are detected. Known provider key formats, such as Anthropic (sk-ant-) and AWS (AKIA) keys, are detected under any label.
+- Without a profile, or under PCI, an email address or phone number held in a key such as userEmail or phone can be sent as written.
+- A second copy of the same value without its label can be sent as written.
 
 Help us sharpen this page.Suggest an edit
 
@@ -900,8 +904,8 @@ Total | 300 | 300
 How it works, in 3 lines:
 
 #1 Pretense runs on the developer's laptop, between the AI coding tool and the model provider.
-#2 Each detected secret is swapped for a stand-in token (a harmless placeholder) before the request leaves.
-#3 Code names come back exactly as written in the answer; secret tokens stay stand-ins by design, so a detected key never travels.
+#2 Detected secrets are swapped for stand-in tokens (harmless placeholders) before the request leaves.
+#3 Code names come back exactly as written in the answer; secret tokens stay stand-ins by design.
 
 Install: npm i -g @pretense/cli@stable, then pretense login, then pretense run claude.
 Or install with curl -fsSL https://www.pretense.ai/install.sh | sh.
@@ -1008,7 +1012,7 @@ Routing numberUS bank routing identifier.aba-routing | 9 digits next to a routin
 
 Type | What it looks like | Action
 SSNUS Social Security number.ssn | 3-2-4 digit groups joined by a dash or a dot | Mutated into a stand-in token
-Medical record numberIdentifies a patient chart.medical-record-number | MRN, then 5 to 10 digits | Mutated into a stand-in token
+Medical record numberIdentifies a patient chart.medical-record-number | The label MRN followed by 5 to 10 digits, as plain text. Quoted values in code or JSON are not detected. | Mutated into a stand-in token
 ICD-10 diagnosis codeNames a diagnosis in health records.icd10-code | 1 letter and 2 characters next to a diagnosis label | Mutated into a stand-in token
 Medicare MBIMedicare beneficiary identifier.medicare-mbi-labeled | 11 characters next to an MBI label | Mutated into a stand-in token
 
@@ -1017,6 +1021,10 @@ Medicare MBIMedicare beneficiary identifier.medicare-mbi-labeled | 11 characters
 Type | What it looks like | Action
 CUI markingLabels controlled unclassified information.cui-banner-marking | CUI// banner, then 1 or more category marks | Mutated into a stand-in token
 
-Email and phone numbers are swapped when labeled, and under every framework profile except PCI.
+Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written.
+
+Without a profile, or under PCI, an email address or phone number held in a key such as userEmail or phone can be sent as written.
+
+A generic key written after 'API key' with a space (for example API key: ...) may not be detected. The labels api_key, apikey and API-key are detected. Known provider key formats, such as Anthropic (sk-ant-) and AWS (AKIA) keys, are detected under any label.
 
 Next, the quickstart installs the CLI and runs the first scan.
