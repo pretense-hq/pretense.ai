@@ -16,7 +16,7 @@
 - [Automation & CI](https://www.pretense.ai/docs/automation): Catch secrets before they are committed and again before they are merged.
 - [API & clients](https://www.pretense.ai/docs/api): Point any OpenAI- or Anthropic-compatible client at Pretense by changing 1 base URL.
 - [Code graph](https://www.pretense.ai/docs/code-graph): A local graph of the functions, classes and constants in your repo. It records each identifier on your machine. The renaming happens in the proxy.
-- [Pretense 0.7.5: measured protection, 1 page](https://www.pretense.ai/docs/benchmark): Release 0.7.5 mutated 300 of 300 planted secrets into stand-ins, on synthetic test data, Dec 3, 2026.
+- [Providers tested with Pretense](https://www.pretense.ai/docs/benchmark): Providers and request formats tested with Pretense on Dec 8 and 9, 2026, against a local stand-in for each API, with the setup for each one.
 - [Secret types](https://www.pretense.ai/docs/secret-types): 33 common secret types Pretense detects and mutates, each with its scanner pattern. Part of the 127 detection patterns in CLI 0.7.9.
 - [Full documentation text](https://www.pretense.ai/llms-full.txt): The text of every documentation page in one file, generated from the rendered pages.
 
@@ -50,16 +50,15 @@ Step-by-step pages: https://www.pretense.ai/docs/quickstart and https://www.pret
 
 ## Supported tools
 
-Run any of these through Pretense with `pretense run <tool>`:
+Measured on the published CLI 0.7.10 (Dec 29, 2026):
 
-- Claude Code: `pretense run claude`
-- Cursor: `pretense run cursor`
-- Codex CLI: `pretense run codex`
-- Gemini CLI: `pretense run gemini`
-- Aider, Continue, Goose and the llm CLI: `pretense run aider`, `pretense run continue`, `pretense run goose`, `pretense run llm`
-- Local models through Ollama, LM Studio and vLLM: `pretense run ollama <model>`
+- Claude Code: `pretense run claude`. Passed lab runs on sample data (Claude Code 2.1.358).
+- Gemini CLI with API key sign-in: `pretense run gemini`. Works. Use Gemini CLI with an API key. When Gemini CLI is signed in with a Google account, its requests do not go through Pretense and are sent as written. In Gemini CLI's settings (~/.gemini/settings.json), set the auth type to the API key (selectedType: gemini-api-key); with only GEMINI_API_KEY set, Gemini CLI 0.55.1 stops with 'Invalid auth method selected.'
+- Ollama local models through the proxy: llama3.2:1b, llama3.2:3b and qwen2.5-coder:7b (for example `pretense run qwen2.5-coder:7b`).
 
-Coverage tested on CLI 0.6.89 (Nov 13, 2026): Claude Code with an API key, OpenAI-compatible CLIs and SDKs, Gemini CLI and the Google Gen AI SDK with an API key, and local models. Testing is in progress for Cursor built-in models, Claude desktop, Codex with ChatGPT sign-in and Gemini with Google sign-in.
+Not covered today: Cursor, Claude Code through Amazon Bedrock or Google Vertex, Gemini CLI with a Google sign-in. Pretense does not cover what Cursor sends to its AI. In a repo where `pretense install` ran, the commit check stops a commit or push when it notices a key.
+
+Codex, Continue, Goose, llm, aider and every other tool or model not listed above: not yet verified.
 
 ## Limits
 
@@ -67,7 +66,7 @@ Coverage tested on CLI 0.6.89 (Nov 13, 2026): Claude Code with an API key, OpenA
 - A generic key written after 'API key' with a space (for example `API key: ...`) may not be detected. The labels api_key, apikey and API-key are detected. Known provider key formats, such as Anthropic (sk-ant-) and AWS (AKIA) keys, are detected under any label.
 - Mutated secrets and PII are never put back into the reply. Code identifiers come back byte-exact, except inside the model's signed thinking block, which passes through unchanged.
 - Pretense is not SOC 2 or HIPAA certified today. Framework presets are mapped to detector sets, never certified; no auditor has been engaged and no report or certification has been issued.
-- The built-in local chat (`pretense run qwen2.5-coder`) takes a prompt and returns text; it has no filesystem. Agents such as Claude Code and Aider read files.
+- The built-in local chat (`pretense run qwen2.5-coder`) takes a prompt and returns text; it has no filesystem. Agents such as Claude Code read files.
 - Plan limits are counted over a rolling 7-day window.
 - The standalone binary served to installs without Node can trail the npm release. Node is the recommended path.
 - Pretense does not install a root certificate and does not intercept TLS. Tools reach it through a base URL.
@@ -87,7 +86,7 @@ Yearly billing shows 20% off on the pricing page. The Free plan needs no credit 
 - Detected secrets are swapped. A second copy of the same value without its label can be sent as written. Card numbers and SSNs in their usual layouts are swapped. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Those profiles are SOC 2, HIPAA, GDPR, ISO 27001, CMMC L2 and NIST. Mutated secrets and PII are never put back into the model's reply, so a model cannot echo them into a link or output.
 - To mutate email addresses and phone numbers in their usual layouts, run pretense start --framework <profile> with any profile except PCI. Without a profile, or under PCI, an email address or phone number held in a key such as userEmail or phone can be sent as written.
 - Code identifiers are renamed on the way out and restored byte-exactly in the reply. An identifier inside the model's thinking block stays a stand-in, because that signed block passes through unchanged.
-- The CLI wraps Claude Code, Cursor, Codex, Gemini and Aider: pretense run <tool>.
+- Measured on CLI 0.7.10 (Dec 29, 2026): Claude Code (lab runs on sample data), Gemini CLI with API key sign-in and Ollama local models, through pretense run <tool>. Not covered today: Cursor, Claude Code through Amazon Bedrock or Google Vertex, Gemini CLI with a Google sign-in. Pretense does not cover what Cursor sends to its AI. In a repo where `pretense install` ran, the commit check stops a commit or push when it notices a key.
 - Pretense is not SOC 2 or HIPAA certified today.
 - Plans: Free, Startup and Enterprise. Current prices are on the pricing page.
 

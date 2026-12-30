@@ -38,16 +38,15 @@ Step-by-step pages: https://www.pretense.ai/docs/quickstart and https://www.pret
 
 ## Supported tools
 
-Run any of these through Pretense with `pretense run <tool>`:
+Measured on the published CLI 0.7.10 (Dec 29, 2026):
 
-- Claude Code: `pretense run claude`
-- Cursor: `pretense run cursor`
-- Codex CLI: `pretense run codex`
-- Gemini CLI: `pretense run gemini`
-- Aider, Continue, Goose and the llm CLI: `pretense run aider`, `pretense run continue`, `pretense run goose`, `pretense run llm`
-- Local models through Ollama, LM Studio and vLLM: `pretense run ollama <model>`
+- Claude Code: `pretense run claude`. Passed lab runs on sample data (Claude Code 2.1.358).
+- Gemini CLI with API key sign-in: `pretense run gemini`. Works. Use Gemini CLI with an API key. When Gemini CLI is signed in with a Google account, its requests do not go through Pretense and are sent as written. In Gemini CLI's settings (~/.gemini/settings.json), set the auth type to the API key (selectedType: gemini-api-key); with only GEMINI_API_KEY set, Gemini CLI 0.55.1 stops with 'Invalid auth method selected.'
+- Ollama local models through the proxy: llama3.2:1b, llama3.2:3b and qwen2.5-coder:7b (for example `pretense run qwen2.5-coder:7b`).
 
-Coverage tested on CLI 0.6.89 (Nov 13, 2026): Claude Code with an API key, OpenAI-compatible CLIs and SDKs, Gemini CLI and the Google Gen AI SDK with an API key, and local models. Testing is in progress for Cursor built-in models, Claude desktop, Codex with ChatGPT sign-in and Gemini with Google sign-in.
+Not covered today: Cursor, Claude Code through Amazon Bedrock or Google Vertex, Gemini CLI with a Google sign-in. Pretense does not cover what Cursor sends to its AI. In a repo where `pretense install` ran, the commit check stops a commit or push when it notices a key.
+
+Codex, Continue, Goose, llm, aider and every other tool or model not listed above: not yet verified.
 
 ## Limits
 
@@ -55,7 +54,7 @@ Coverage tested on CLI 0.6.89 (Nov 13, 2026): Claude Code with an API key, OpenA
 - A generic key written after 'API key' with a space (for example `API key: ...`) may not be detected. The labels api_key, apikey and API-key are detected. Known provider key formats, such as Anthropic (sk-ant-) and AWS (AKIA) keys, are detected under any label.
 - Mutated secrets and PII are never put back into the reply. Code identifiers come back byte-exact, except inside the model's signed thinking block, which passes through unchanged.
 - Pretense is not SOC 2 or HIPAA certified today. Framework presets are mapped to detector sets, never certified; no auditor has been engaged and no report or certification has been issued.
-- The built-in local chat (`pretense run qwen2.5-coder`) takes a prompt and returns text; it has no filesystem. Agents such as Claude Code and Aider read files.
+- The built-in local chat (`pretense run qwen2.5-coder`) takes a prompt and returns text; it has no filesystem. Agents such as Claude Code read files.
 - Plan limits are counted over a rolling 7-day window.
 - The standalone binary served to installs without Node can trail the npm release. Node is the recommended path.
 - Pretense does not install a root certificate and does not intercept TLS. Tools reach it through a base URL.
@@ -116,47 +115,42 @@ Change the last word and Pretense works out the provider. These are the names it
 
 #### Hosted
 
-Command | Tool | Base URL set for you | Reads your files?
-pretense run claude | Claude Code | ANTHROPIC_BASE_URL | yes (agent)
-pretense run cursor | Cursor | OPENAI_BASE_URL | yes (agent)
-pretense run codex | Codex CLI | OPENAI_BASE_URL | yes (agent)
-pretense run gemini | Gemini CLI | GEMINI_BASE_URL | yes (agent)
-pretense run aider | Aider | OPENAI_BASE_URL | yes (agent)
-pretense run continue | Continue | OPENAI_BASE_URL | yes (agent)
-pretense run goose | Goose | OPENAI_BASE_URL | yes (agent)
-pretense run llm | llm CLI | OPENAI_BASE_URL | prompt in, text out
+Command | Tool | Base URL set for you | Reads your files? | Tested on 0.7.10
+pretense run claude | Claude Code | ANTHROPIC_BASE_URL | yes (agent) | yes, passed lab runs on sample data (Claude Code 2.1.358, 0.7.10, Dec 29, 2026)
+pretense run gemini | Gemini CLI (API key sign-in)Use Gemini CLI with an API key. When Gemini CLI is signed in with a Google account, its requests do not go through Pretense and are sent as written. | GOOGLE_GEMINI_BASE_URL | yes (agent) | yes, with API key sign-in
+
+Gemini: Use Gemini CLI with an API key. When Gemini CLI is signed in with a Google account, its requests do not go through Pretense and are sent as written. In Gemini CLI's settings (~/.gemini/settings.json), set the auth type to the API key (selectedType: gemini-api-key); with only GEMINI_API_KEY set, Gemini CLI 0.55.1 stops with 'Invalid auth method selected.'
 
 #### On your machine
 
-Command | Model or runner | Reads your files?
-pretense run llama3.2 | Llama | chat only
-pretense run mistral | Mistral | chat only
-pretense run gemma3 | Gemma | chat only
-pretense run qwen2.5-coder | Qwen | chat only
-pretense run deepseek-r1 | DeepSeek | chat only
-pretense run ollama | Ollama | chat only
-pretense run lmstudio | LM Studio | chat only
-pretense run vllm | vLLM | chat only
+Command | Model or runner | Reads your files? | Tested on 0.7.10
+pretense run qwen2.5-coder:7b | Ollama | chat only | yes, through pretense run (Dec 29, 2026)
+pretense run llama3.2:3b | Ollama | chat only | yes, through pretense run (Dec 29, 2026)
 
-Pull the model locally first.
+Pull the model locally first. llama3.2:1b also passed through the proxy on Dec 29, 2026.
+
+Tested Dec 29, 2026 on CLI 0.7.10: Claude Code passed lab runs on sample data, Gemini CLI works with API key sign-in, and Ollama local models (llama3.2:1b, llama3.2:3b, qwen2.5-coder:7b) passed through the proxy.
+
+Not covered today: Cursor, Claude Code through Amazon Bedrock or Google Vertex, Gemini CLI with a Google sign-in.
+
+Pretense does not cover what Cursor sends to its AI. In a repo where pretense install ran, the commit check stops a commit or push when it notices a key.
+
+Codex, Continue, Goose, llm, aider and every other tool or model not listed above: not yet verified.
+
+- pretense install adds a commit and push check to 1 repo.
+- pretense start --install runs Pretense at login and points Claude Code and terminal tools that read a base-URL setting at it.
 
 The local path is a chat, and an agent reads your repositoryEvery row in the second table reaches the same built-in chat: it takes a prompt and returns text. Ask it to open a file and it will answer from the prompt alone, because it has no filesystem to reach for. That is worth knowing before you ask one to summarise a repository.
 
-Reading files is a property of the client, and it is available with local weights too. Point an agent at a local model and you get both:
-
-unset ANTHROPIC_API_KEY
-OPENAI_API_KEY=local pretense run aider -- \
-  --model openai/qwen2.5-coder:latest --read src/api.ts
-
---model takes a flag. Passed bare, aider reads the value as a filename and creates an empty file of that name. And clear ANTHROPIC_API_KEY first: aider prefers its default Anthropic model whenever that key is present.
+Reading files is a property of the client. An agent pointed at a local model is the next run to verify on CLI 0.7.10.
 
 #### Which client, which model
 
 The two questions vary independently. What the client can do is one axis; where the model runs is the other.
 
 Client | Hosted model | Model on your machine
-Agent: reads your files | pretense run claude · aider · codex · gemini | pretense run aider --model openai/qwen2.5-coder
-Chat: prompt in, text out | pretense run llm | pretense run qwen2.5-coder · ollama
+Agent: reads your files | pretense run claude · gemini | not yet verified
+Chat: prompt in, text out | not yet verified | pretense run qwen2.5-coder:7b · llama3.2:3b
 
 Using another provider?Name the provider: --provider openai. Takes anthropic, openai or google. An unknown name falls back to anthropic.
 
@@ -208,9 +202,9 @@ URL: https://www.pretense.ai/docs/ai-tools
 
 Guard AI CLIs. Pretense swaps detected secrets, plus SSNs and card numbers in usual layouts, in each routed prompt. Code names come back byte-exact.
 
-### How do I use Pretense with Claude Code, Gemini CLI and Codex?
+### How do I use Pretense with Claude Code, Gemini CLI and Ollama?
 
-Install Pretense, sign in, and start the always-on proxy. Your AI command-line tools then send their prompts through Pretense on your machine. Detected secrets, plus SSNs and card numbers in their usual layouts, leave as stand-ins. A second copy of the same value without its label can be sent as written. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Swapped code names come back byte-exact in the reply.
+Install Pretense, sign in, and start the always-on proxy. Claude Code, Gemini CLI with an API key and Ollama local models then send their prompts through Pretense on your machine. Detected secrets, plus SSNs and card numbers in their usual layouts, leave as stand-ins. A second copy of the same value without its label can be sent as written. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Swapped code names come back byte-exact in the reply.
 
 ### 4 commands
 
@@ -229,11 +223,22 @@ To install without npm, run curl -fsSL https://www.pretense.ai/install.sh | sh.
 ### Which tools are covered
 
 Tool | Setting it reads | Verified
-Claude Code (API key) | ANTHROPIC_BASE_URL | Yes, tested Nov 13 on 0.6.89
-OpenAI-compatible CLIs and SDKs (API key) | OPENAI_BASE_URL | Yes, tested Nov 13 on 0.6.89
-Gemini CLI and Google Gen AI SDK (API key) | GOOGLE_GEMINI_BASE_URL | Yes, tested Nov 13 on 0.6.89
-Local models (Ollama, LM Studio, vLLM) | pretense run ollama <model> | Yes, tested Nov 13 on 0.6.89
-Cursor built-in models, Claude desktop, Codex with ChatGPT sign-in, Gemini with Google sign-in | n/a | Testing in progress
+Claude Code (API key) | ANTHROPIC_BASE_URL | Passed lab runs on sample data, Dec 29, 2026 on CLI 0.7.10 (Claude Code 2.1.358)
+Gemini CLI with API key sign-in | GOOGLE_GEMINI_BASE_URL | Works, Dec 29, 2026 on CLI 0.7.10
+Ollama local models: llama3.2:1b, llama3.2:3b, qwen2.5-coder:7b | pretense run <model> | Passed, Dec 29, 2026 on CLI 0.7.10
+Codex, Continue, Goose, llm, aider, Claude desktop, LM Studio, vLLM and other OpenAI-compatible tools | OPENAI_BASE_URL | Not yet verified
+Cursor CLI, Claude Code through Amazon Bedrock or Google Vertex, Gemini CLI with a Google sign-in | n/a | Not covered today
+
+Tested Dec 29, 2026 on CLI 0.7.10: Claude Code passed lab runs on sample data, Gemini CLI works with API key sign-in, and Ollama local models (llama3.2:1b, llama3.2:3b, qwen2.5-coder:7b) passed through the proxy.
+
+Not covered today: Cursor, Claude Code through Amazon Bedrock or Google Vertex, Gemini CLI with a Google sign-in.
+
+Pretense does not cover what Cursor sends to its AI. In a repo where pretense install ran, the commit check stops a commit or push when it notices a key.
+
+Codex, Continue, Goose, llm, aider and every other tool or model not listed above: not yet verified.
+
+- pretense install adds a commit and push check to 1 repo.
+- pretense start --install runs Pretense at login and points Claude Code and terminal tools that read a base-URL setting at it.
 
 ### What leaves your machine
 
@@ -267,13 +272,12 @@ No. Pretense is a local proxy your tools reach through a base URL, and it never 
 
 Run pretense start --uninstall, then pretense start --shell-setup --remove, then npm rm -g @pretense/cli.
 
-Commands validated Nov 15, 2026 on CLI 0.7.0. Tool coverage last tested Nov 13, 2026 on CLI 0.6.89.
+Commands validated Nov 15, 2026 on CLI 0.7.0. Tool coverage last tested Dec 29, 2026 on CLI 0.7.10.
 
 ### Next steps
 
 - QuickstartInstall Pretense and route your first AI tool through it, in 4 commands.
 - CLI referenceEvery command the shipped Pretense CLI binary accepts, with its flags, exit codes and what it returns.
-- Watch the demoThe product demo on YouTube.
 
 Help us sharpen this page.Suggest an edit
 
@@ -562,7 +566,7 @@ pretense status
 
 Command | What it does
 pretense start | Run the proxy in this terminal on port 9339. Add -p <port> for another port or --strict-port to refuse a busy one
-pretense start --install | Register a user-level service that starts the proxy at login, and point every tool at it (0.6.89+)
+pretense start --install | Runs Pretense at login and points Claude Code and terminal tools that read a base-URL setting at it (0.6.89+). Not covered today: Cursor, Claude Code through Amazon Bedrock or Google Vertex, Gemini CLI with a Google sign-in. Pretense does not cover what Cursor sends to its AI. In a repo where pretense install ran, the commit check stops a commit or push when it notices a key.
 pretense start --uninstall | Remove that service and restore the routing it wrote (0.6.89+)
 pretense start --shell-setup | Write the export block into your shell rc file between pretense markers. Add --remove to undo (0.6.89+)
 pretense start --env [shell] | Print the export lines for zsh, bash, fish or powershell, and change nothing (0.6.89+)
@@ -628,6 +632,8 @@ Gate on the first. scan ci reads only what git tracks, so it exits 0 with an unt
 - A generic key written after 'API key' with a space (for example API key: ...) may not be detected. The labels api_key, apikey and API-key are detected. Known provider key formats, such as Anthropic (sk-ant-) and AWS (AKIA) keys, are detected under any label.
 - Without a profile, or under PCI, an email address or phone number held in a key such as userEmail or phone can be sent as written.
 - A second copy of the same value without its label can be sent as written.
+- Use Gemini CLI with an API key. When Gemini CLI is signed in with a Google account, its requests do not go through Pretense and are sent as written.
+- The Dec 3, 2026 benchmark result was withdrawn; a rerun on the published version will replace it, with its method and misses shown.
 
 Help us sharpen this page.Suggest an edit
 
@@ -655,6 +661,8 @@ The curl installer is the other way to run command 1.
 curl -fsSL https://www.pretense.ai/install.sh | sh
 
 Name a tool, such as claude, and Pretense starts the proxy and launches that tool against it. Name a model, such as qwen2.5-coder, and Pretense starts the same proxy and chats with the model through it. One argument decides whether your prompt reaches a hosted provider or stays on the machine, and nothing else about the sequence changes.
+
+Codex is not yet verified with Pretense.
 
 Command 3 still needs a network, because it fetches your licence. A permanently offline machine imports the licence instead; that is the only step that differs, and it is below.
 
@@ -795,9 +803,10 @@ There is no SDK to adopt and no code to rewrite. You change 1 environment variab
 
 Client | How to point it
 Claude Code | ANTHROPIC_BASE_URL=http://localhost:9339
-Codex CLI | OPENAI_BASE_URL=http://localhost:9339/v1
-Cursor | Settings → Models → Override Base URL
+Codex CLI (not yet verified) | OPENAI_BASE_URL=http://localhost:9339/v1
 Python SDK | OpenAI(base_url="http://localhost:9339/v1")
+
+Pretense does not cover what Cursor sends to its AI. In a repo where pretense install ran, the commit check stops a commit or push when it notices a key.
 
 OpenAI-compatible clients take the /v1 suffix. Anthropic ones leave it off, because their SDK adds the path itself. The proxy has no per-client setting: it reads the path the client sends, so that suffix is what tells it which provider you meant. pretense run sets the right form for you.
 
@@ -872,39 +881,20 @@ Help us sharpen this page.Suggest an edit
 
 ---
 
-# Pretense 0.7.5: measured protection, 1 page
+# Providers tested with Pretense
 
 URL: https://www.pretense.ai/docs/benchmark
 
-## Pretense 0.7.5: measured protection, 1 page
+## Providers tested with Pretense
 
-Release 0.7.5 mutated 300 of 300 planted secrets into stand-ins, on synthetic test data, Dec 3, 2026.
+Providers and request formats tested with Pretense on Dec 8 and 9, 2026, against a local stand-in for each API, with the setup for each one.
 
-Look, release 0.7.5 mutated 300 of 300 planted secrets into stand-ins.
-
-Benchmark run Dec 3, 2026, on synthetic test data (Apple M5, 16 GB).
-
-Secret type (what it is) | Planted | Mutated
-AWS access key (cloud account login) | 30 | 30
-GitHub token (code repository access) | 30 | 30
-Stripe secret key (payment account access) | 30 | 30
-Slack bot token (chat workspace access) | 30 | 30
-OpenAI key (AI service account) | 30 | 30
-Private key (encryption or SSH identity) | 30 | 30
-Database URL password (database login) | 30 | 30
-JWT (signed session token) | 30 | 30
-US SSN (personal identifier) | 30 | 30
-Generic API key assignment (any key in code) | 30 | 30
-Total | 300 | 300
-
-- 0 false alarms across 150 look-alike files (text that resembles a secret and is safe).
-- 0 extra swaps on clean text.
-- File round trip: pretense reverse made 1,704 restores across 677 test inputs, byte for byte, 0 lost (Nov 26 sweep on the released binary).
+These rows are stand-in tests from Dec 8-9, 2026, not re-run on 0.7.10.
 
 How it works, in 3 lines:
 
 #1 Pretense runs on the developer's laptop, between the AI coding tool and the model provider.
-#2 Detected secrets are swapped for stand-in tokens (harmless placeholders) before the request leaves.
+#2 Secrets Pretense notices are swapped for stand-in tokens (placeholders) before the request leaves.
 #3 Code names come back exactly as written in the answer; secret tokens stay stand-ins by design.
 
 Install: npm i -g @pretense/cli@stable, then pretense login, then pretense run claude.
@@ -913,38 +903,38 @@ Compliance presets are mapped to SOC 2, ISO 27001, CMMC L2, HIPAA, GDPR, PCI and
 
 ### Tested providers
 
-On Dec 8, 2026, Pretense ran at least 2 round trips per provider. Each provider got 1 standard and 1 streaming test. A synthetic secret and real code names went through the local proxy. A local stand-in played each provider's API.
+On Dec 8 and 9, 2026, Pretense ran at least 2 round trips per provider. Each provider got 1 standard and 1 streaming test. A synthetic secret and real code names went through the local proxy. A local stand-in played each provider's API.
 
 #### AI companies
 
 Provider | How traffic reaches Pretense | Result
-Claude (Anthropic API) | pretense run claude | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-ChatGPT models (OpenAI API) | Any OpenAI-compatible tool, base URL http://localhost:9339/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Gemini (Google API) | Set GOOGLE_GEMINI_BASE_URL to http://localhost:9339 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Grok (xAI API) | Set the OpenAI-compatible base URL to http://localhost:9339/xai/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Mistral | Set the OpenAI-compatible base URL to http://localhost:9339/mistral/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-DeepSeek | Set the OpenAI-compatible base URL to http://localhost:9339/deepseek/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Perplexity | Set the OpenAI-compatible base URL to http://localhost:9339/perplexity | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Kimi (Moonshot AI, direct) | CLI 0.7.6 and later. Set the OpenAI-compatible base URL to http://localhost:9339/moonshot/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Claude (Anthropic API)Format: Anthropic Messagesstand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | pretense run claude | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+ChatGPT models (OpenAI API)Format: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Any OpenAI-compatible tool, base URL http://localhost:9339/v1 chat/completions tested; Codex itself was not tested. | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Gemini (Google API)Format: Gemini generateContentstand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set GOOGLE_GEMINI_BASE_URL to http://localhost:9339 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Grok (xAI API)Format: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/xai/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+MistralFormat: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/mistral/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+DeepSeekFormat: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/deepseek/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+PerplexityFormat: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/perplexity | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Kimi (Moonshot AI, direct)Format: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | CLI 0.7.6 and later. Set the OpenAI-compatible base URL to http://localhost:9339/moonshot/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
 
 #### Model hubs
 
 Provider | How traffic reaches Pretense | Result
-OpenRouter (includes Kimi via moonshotai/kimi-k2) | Set the OpenAI-compatible base URL to http://localhost:9339/openrouter/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Groq | Set the OpenAI-compatible base URL to http://localhost:9339/groq/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Together AI | Set the OpenAI-compatible base URL to http://localhost:9339/together/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Fireworks AI | Set the OpenAI-compatible base URL to http://localhost:9339/fireworks/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-Cerebras | Set the OpenAI-compatible base URL to http://localhost:9339/cerebras/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+OpenRouter (includes Kimi via moonshotai/kimi-k2)Format: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/openrouter/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+GroqFormat: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/groq/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Together AIFormat: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/together/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Fireworks AIFormat: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/fireworks/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+CerebrasFormat: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | Set the OpenAI-compatible base URL to http://localhost:9339/cerebras/v1 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
 
 #### Local models
 
 Provider | How traffic reaches Pretense | Result
-Ollama (local) | pretense run <model> with Ollama on its default port 11434, OpenAI-compatible API | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-vLLM (local) | pretense run <model> with vLLM on its default port 8000 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-LM Studio (local) | pretense run <model> with LM Studio on its default port 1234 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
-llama.cpp server (local) | pretense run <model> with llama.cpp server on its default port 8080 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+Ollama (local)Format: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | pretense run <model> with Ollama on its default port 11434, OpenAI-compatible API | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+vLLM (local)Format: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | pretense run <model> with vLLM on its default port 8000 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+LM Studio (local)Format: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | pretense run <model> with LM Studio on its default port 1234 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
+llama.cpp server (local)Format: OpenAI-compatiblestand-in test, Dec 8-9, 2026, not re-run on 0.7.10 | pretense run <model> with llama.cpp server on its default port 8080 | Secret swapped before leaving the laptop. Code names came back exactly. Secret stayed a stand-in token.
 
-Local runners were tested through their OpenAI-compatible API. Ollama's native API (/api/chat and /api/generate) is held back for now. Its streaming replies come back empty today, and a fix is in progress.
+Local runners were tested through their OpenAI-compatible API. In the air-gap settings, set an Ollama runner to protocol: openai-compatible (the default) with the Ollama address, such as http://127.0.0.1:11434/v1. A runner set to protocol: ollama-native is dropped at startup with a logged error, and Pretense then refuses requests instead of sending them anywhere. Outside air-gap mode, in a test on Pretense 0.7.10 with 5 prompts (llama3.2:1b, Dec 29, 2026), Ollama native streaming replies arrived complete.
 
 Tests use a local stand-in for each API, not live provider accounts.
 
