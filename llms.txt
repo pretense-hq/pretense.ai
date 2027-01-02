@@ -8,7 +8,7 @@
 - [Quickstart](https://www.pretense.ai/docs/quickstart): Install Pretense and route your first AI tool through it, in 4 commands.
 - [AI coding tools](https://www.pretense.ai/docs/ai-tools): Guard AI CLIs. Pretense swaps detected secrets, plus SSNs and card numbers in usual layouts, in each routed prompt. Code names come back byte-exact.
 - [First real secret](https://www.pretense.ai/docs/first-real-secret): Run your AI coding tool behind Pretense and see the first detected key travel as a stand-in, in 5 commands.
-- [How it works](https://www.pretense.ai/docs/how-it-works): How it works: Pretense swaps detected secrets, plus SSNs and card numbers in usual layouts, in each routed prompt. Code names come back byte-exact.
+- [The process](https://www.pretense.ai/docs/the-process): The swap process: Pretense swaps detected secrets, plus SSNs and card numbers in usual layouts, in each routed prompt. Code names come back byte-exact.
 - [What leaves the laptop](https://www.pretense.ai/docs/what-leaves-the-laptop): What Pretense receives, what the AI provider receives and what stays on the laptop.
 - [Configuration](https://www.pretense.ai/docs/config): 1 file and a handful of environment variables. Everything has a working default.
 - [CLI reference](https://www.pretense.ai/docs/cli): Every command the shipped Pretense CLI binary accepts, with its flags, exit codes and what it returns.

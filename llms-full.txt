@@ -174,7 +174,7 @@ Pretense starts the proxy for yourun starts one and stops the one it started. Th
 
 ### Next
 
-- How it works: why mutation, and how the round trip stays byte-exact
+- The swap process: why mutation, and how the round trip stays byte-exact
 - Air-gap: keep the model on your own hardware
 - Automation & CI: catch secrets before they are committed
 
@@ -318,13 +318,13 @@ Run the 5 steps on 1 real repo today, then open the team dashboard at app.preten
 
 ---
 
-# How it works
+# The process
 
-URL: https://www.pretense.ai/docs/how-it-works
+URL: https://www.pretense.ai/docs/the-process
 
-## How it works
+## The process
 
-How it works: Pretense swaps detected secrets, plus SSNs and card numbers in usual layouts, in each routed prompt. Code names come back byte-exact.
+The swap process: Pretense swaps detected secrets, plus SSNs and card numbers in usual layouts, in each routed prompt. Code names come back byte-exact.
 
 ### Mutation over redaction
 
@@ -332,12 +332,57 @@ Redaction destroys. A redacted secret is gone for good, so the model sees a hole
 
 Detected secrets, plus SSNs and card numbers in their usual layouts, leave as stand-ins. A second copy of the same value without its label can be sent as written. Each stand-in is a deterministic synthetic. Email addresses and phone numbers in their usual layouts are swapped under every profile except PCI; without one they may be sent as written. Start the proxy with pretense start --framework <profile> to choose a profile. Without a profile, or under PCI, an email address or phone number held in a key such as userEmail or phone can be sent as written. It also renames the code names inside fenced code blocks the same way. What reaches the provider is the synthetic. On the way back the code names are restored byte for byte. Secrets and PII are never put back into the reply: they stay synthetics, because a reply that echoed one could carry your real key into a link an attacker chose.
 
-your code   ──▶  mutate  ──▶  provider sees synthetics
-                   │
-                   ▼
-             reversal map (stays on your machine)
-                   │
-your result ◀──  reverse  ◀──  provider response
+-
+
+#### 1.The code starts on the laptop
+
+A fenced code block holds a secret and 2 code names.
+
+LaptopAI provider
+
+function getUserById(id) {}const API_KEY = "EXAMPLE_KEY";
+
+-
+
+#### 2.Pretense swaps in stand-ins
+
+Before the request leaves, Pretense swaps the secret it notices and renames the code names.
+
+LaptopAI provider
+
+function PretenseMut_1(id) {}function getUserById(id) {}const PretenseMut_2 = "PretenseMut_3";const API_KEY = "EXAMPLE_KEY";
+
+-
+
+#### 3.The stand-ins travel to the AI provider
+
+The AI provider receives this block with stand-ins in place of the secret and the code names.
+
+Laptopstand-ins →AI provider
+
+function PretenseMut_1(id) {}const PretenseMut_2 = "PretenseMut_3";
+
+-
+
+#### 4.The code names come back byte for byte
+
+The reply returns to the laptop, and Pretense restores the code names exactly. The reversal map stays on the laptop.
+
+Laptop← replyAI provider
+
+function getUserById(id) {}function PretenseMut_1(id) {}const API_KEY = "PretenseMut_3";const PretenseMut_2 = "PretenseMut_3";
+
+-
+
+#### 5.The secret stays a stand-in
+
+This is by design. The secret is never put back into the reply.
+
+LaptopAI provider
+
+function getUserById(id) {}const API_KEY = "PretenseMut_3";
+
+Example, illustrative values. Code names are renamed inside fenced code blocks.
 
 ### The round trip
 
@@ -613,7 +658,7 @@ pretense reverse src/config.ts -i --map ~/.pretense/maps/<hash>.json
 
 mutate prints the second line for you, with the real path filled in.
 
-Keep the mapWith no --map given, an in-place mutation writes one into ~/.pretense/maps/ and prints the exact command that restores the file. reverse asks for that map and will not run without it, which is what stops a mutated file becoming an unrecoverable one. See How it works.
+Keep the mapWith no --map given, an in-place mutation writes one into ~/.pretense/maps/ and prints the exact command that restores the file. reverse asks for that map and will not run without it, which is what stops a mutated file becoming an unrecoverable one. See The reversal map.
 
 ### Exit codes
 
@@ -842,7 +887,7 @@ A local graph of the functions, classes and constants in your repo. It records e
 
 Scanning a file tells you what is in that file. The graph is what Pretense knows about the repository: which functions, classes and constants exist, and where. init builds it once so the later commands work from a picture of the whole tree.
 
-It is a record of your names, not a rename of them. The rename happens in the proxy, on fenced code in each request: names in your code are swapped before the provider sees them and restored in the response. See How it works.
+It is a record of your names, not a rename of them. The rename happens in the proxy, on fenced code in each request: names in your code are swapped before the provider sees them and restored in the response. See The swap process.
 
 ### Building it
 
@@ -873,7 +918,7 @@ A file in any other language is still scanned for secrets. It just contributes n
 
 ### Next steps
 
-- How it worksWhat the proxy swaps on the way out, and what it restores on the way back
+- The swap processWhat the proxy swaps on the way out, and what it restores on the way back
 - CLI referenceWhat init and status accept, and what they return
 - ConfigurationThe pretense.yaml that init writes beside the graph
 
